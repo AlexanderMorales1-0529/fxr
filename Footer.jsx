@@ -1,49 +1,50 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState } from 'react';
 
-const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&';
+export default function Footer() {
+  const [burned, setBurned] = useState(false);
 
-export default function DecipherText({ text, delay = 0, className = '' }) {
-  const [displayed, setDisplayed] = useState('');
-  const [done, setDone] = useState(false);
-  const intervalRef = useRef(null);
-  const frameRef = useRef(0);
-
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      let iteration = 0;
-      clearInterval(intervalRef.current);
-
-      intervalRef.current = setInterval(() => {
-        setDisplayed(
-          text
-            .split('')
-            .map((char, idx) => {
-              if (char === ' ') return ' ';
-              if (idx < iteration) return text[idx];
-              return CHARS[Math.floor(Math.random() * CHARS.length)];
-            })
-            .join('')
-        );
-
-        if (iteration >= text.length) {
-          clearInterval(intervalRef.current);
-          setDisplayed(text);
-          setDone(true);
-        }
-
-        iteration += 1 / 3;
-      }, 30);
-    }, delay);
-
-    return () => {
-      clearTimeout(timeout);
-      clearInterval(intervalRef.current);
-    };
-  }, [text, delay]);
+  const handleBurn = () => {
+    setBurned(true);
+    setTimeout(() => setBurned(false), 3000);
+  };
 
   return (
-    <span className={`${className} ${done ? '' : 'opacity-80'}`}>
-      {displayed || text.split('').map(() => CHARS[Math.floor(Math.random() * CHARS.length)]).join('')}
-    </span>
+    <footer className="border-t border-phosphor/10 py-12 px-6 pb-20">
+      <div className="max-w-5xl mx-auto">
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+          <div>
+            <div className="font-display text-3xl text-phosphor glow tracking-widest mb-2">
+              CIPHER_FIXER
+            </div>
+            <div className="font-mono text-xs text-phosphor/30">
+              SHADOW ARCHITECT PROTOCOL v7.0
+            </div>
+          </div>
+
+          <div className="font-mono text-xs text-phosphor/30 space-y-1">
+            <div>// NO LOGS. NO TRACES. NO RECORDS.</div>
+            <div>// WE WERE NEVER HERE.</div>
+          </div>
+
+          <button
+            onClick={handleBurn}
+            className={`btn-outline px-6 py-3 text-sm transition-all duration-300 ${
+              burned ? 'border-red-500 text-red-400' : ''
+            }`}
+          >
+            {burned ? '🔥 BURNING...' : 'BURN AFTER READING'}
+          </button>
+        </div>
+
+        <div className="mt-10 pt-6 border-t border-phosphor/5 flex flex-col md:flex-row items-center justify-between gap-4">
+          <p className="font-mono text-xs text-phosphor/15">
+            © {new Date().getFullYear()} CIPHER FIXER — ALL OPERATIONS CLASSIFIED
+          </p>
+          <p className="font-mono text-xs text-phosphor/15">
+            THIS SITE DOES NOT EXIST.
+          </p>
+        </div>
+      </div>
+    </footer>
   );
 }
