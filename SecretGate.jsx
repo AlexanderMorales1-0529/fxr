@@ -1,108 +1,104 @@
-import { useState, useEffect } from 'react';
-import DecipherText from './DecipherText';
+import { useState, useRef } from 'react';
 
-const BOOT_LINES = [
-  'INITIALIZING SHADOW ARCHITECT PROTOCOL...',
-  'ESTABLISHING ENCRYPTED TUNNEL...',
-  'GHOST MODE: ACTIVE',
-  'IDENTITY: REDACTED',
-  'CLEARANCE LEVEL: OMEGA',
-  'SYSTEM READY.',
-];
+const SECRET_CODE = 'GHOST';
+const REQUIRED_CLICKS = 5;
 
-export default function HeroSection() {
-  const [bootLines, setBootLines] = useState([]);
-  const [showMain, setShowMain] = useState(false);
+export default function SecretGate({ onUnlock }) {
+  const [clicks, setClicks] = useState(0);
+  const [showInput, setShowInput] = useState(false);
+  const [input, setInput] = useState('');
+  const [error, setError] = useState('');
+  const [shake, setShake] = useState(false);
+  const inputRef = useRef(null);
 
-  useEffect(() => {
-    BOOT_LINES.forEach((line, i) => {
-      setTimeout(() => {
-        setBootLines((prev) => [...prev, line]);
-        if (i === BOOT_LINES.length - 1) {
-          setTimeout(() => setShowMain(true), 600);
-        }
-      }, i * 400 + 300);
-    });
-  }, []);
+  const handleNetworkClick = () => {
+    const next = clicks + 1;
+    setClicks(next);
+    if (next >= REQUIRED_CLICKS) {
+      setShowInput(true);
+      setTimeout(() => inputRef.current?.focus(), 100);
+    }
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (input.trim().toUpperCase() === SECRET_CODE) {
+      onUnlock();
+    } else {
+      setError('ACCESS DENIED — INVALID PASSPHRASE');
+      setShake(true);
+      setInput('');
+      setTimeout(() => setShake(false), 500);
+    }
+  };
 
   return (
-    <section
-      id="hero"
-      className="min-h-screen flex flex-col justify-center relative overflow-hidden px-6 pt-20 pb-24"
-    >
-      {/* Background grid */}
-      <div
-        className="absolute inset-0 opacity-5"
-        style={{
-          backgroundImage:
-            'linear-gradient(rgba(245,255,0,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(245,255,0,0.5) 1px, transparent 1px)',
-          backgroundSize: '60px 60px',
-        }}
-      />
-
-      {/* Vignette */}
-      <div className="absolute inset-0 bg-radial-gradient pointer-events-none"
-        style={{ background: 'radial-gradient(ellipse at center, transparent 40%, #0A0B0D 100%)' }}
-      />
-
-      <div className="max-w-5xl mx-auto w-full relative z-10">
-        {/* Boot sequence terminal */}
-        <div className="mb-12 font-mono text-xs text-phosphor/50 space-y-1">
-          {bootLines.map((line, i) => (
-            <div key={i} className="terminal-line animate-fadeIn">
-              {line}
-            </div>
-          ))}
-        </div>
-
-        {showMain && (
-          <>
-            {/* Classification badge */}
-            <div className="flex items-center gap-4 mb-6">
-              <span className="classified">TOP SECRET</span>
-              <span className="classified">EYES ONLY</span>
-              <span className="text-xs font-mono text-phosphor/30">FILE #CF-0001</span>
-            </div>
-
-            {/* Main headline */}
-            <h1 className="font-display text-6xl md:text-9xl text-phosphor glow mb-6 leading-none tracking-wider">
-              <DecipherText text="CIPHER" delay={0} />
-              <br />
-              <DecipherText text="FIXER" delay={300} />
-            </h1>
-
-            {/* Tagline */}
-            <p className="font-mono text-sm md:text-base text-phosphor/70 max-w-2xl mb-10 leading-relaxed">
-              <DecipherText
-                text="AN ELITE DIGITAL & SOCIAL ARCHITECTURE AGENCY. WE RESOLVE COMPLEX, HIGH-STAKES PROBLEMS WITH ABSOLUTE DISCRETION."
-                delay={800}
+    <div className="space-y-6">
+      {/* Clickable NETWORK word */}
+      <div className="font-display text-4xl md:text-6xl tracking-wider flex items-end gap-3">
+        <span>UNDERGROUND</span>{' '}
+        <button
+          onClick={handleNetworkClick}
+          className="relative text-phosphor hover:glow transition-all duration-200 focus:outline-none"
+          title="..."
+        >
+          NETWORK
+          {/* Click dots */}
+          <div className="absolute -top-3 left-0 flex gap-1">
+            {Array.from({ length: REQUIRED_CLICKS }).map((_, i) => (
+              <span
+                key={i}
+                className={`w-1.5 h-1.5 rounded-full transition-all duration-200 ${
+                  i < clicks ? 'bg-phosphor glow-sm' : 'bg-phosphor/10'
+                }`}
               />
-            </p>
-
-            {/* CTA buttons */}
-            <div className="flex flex-wrap gap-4">
-              <button
-                onClick={() => document.getElementById('dossier')?.scrollIntoView({ behavior: 'smooth' })}
-                className="btn-primary px-8 py-3 text-sm"
-              >
-                ACCESS DOSSIER
-              </button>
-              <button
-                onClick={() => document.getElementById('uplink')?.scrollIntoView({ behavior: 'smooth' })}
-                className="btn-outline px-8 py-3 text-sm"
-              >
-                ESTABLISH UPLINK
-              </button>
-            </div>
-
-            {/* Scroll indicator */}
-            <div className="mt-20 flex items-center gap-3 text-xs font-mono text-phosphor/30">
-              <div className="w-px h-8 bg-phosphor/20" />
-              <span>SCROLL TO CONTINUE</span>
-            </div>
-          </>
-        )}
+            ))}
+          </div>
+        </button>
       </div>
-    </section>
+
+      {/* Secret input */}
+      {showInput && (
+        <div className="animate-fadeIn">
+          <div className="font-mono text-xs text-phosphor/50 mb-3 terminal-line">
+            PASSPHRASE REQUIRED — ENTER CLEARANCE CODE
+          </div>
+          <form
+            onSubmit={handleSubmit}
+            className={`flex gap-3 items-center ${shake ? 'animate-glitch' : ''}`}
+          >
+            <input
+              ref={inputRef}
+              type="text"
+              value={input}
+              onChange={(e) => {
+                setInput(e.target.value.toUpperCase());
+                setError('');
+              }}
+              maxLength={20}
+              placeholder="_ _ _ _ _"
+              className="px-4 py-2 text-sm tracking-[0.5em] w-52"
+              autoComplete="off"
+              spellCheck={false}
+            />
+            <button type="submit" className="btn-primary px-5 py-2 text-sm">
+              VERIFY
+            </button>
+          </form>
+          {error && (
+            <p className="mt-2 font-mono text-xs text-red-400 animate-fadeIn">{error}</p>
+          )}
+          <p className="mt-3 font-mono text-xs text-phosphor/20">
+            HINT: WHAT DO GHOSTS DO BEST?
+          </p>
+        </div>
+      )}
+
+      {!showInput && clicks > 0 && (
+        <p className="font-mono text-xs text-phosphor/30 animate-fadeIn">
+          {REQUIRED_CLICKS - clicks} MORE SIGNAL{REQUIRED_CLICKS - clicks !== 1 ? 'S' : ''} REQUIRED...
+        </p>
+      )}
+    </div>
   );
 }

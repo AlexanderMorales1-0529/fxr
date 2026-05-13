@@ -1,55 +1,79 @@
-const PHONE = '(347) 559-4857';
+import { useState } from 'react';
+import NetworkCanvas from './NetworkCanvas';
+import SecretGate from './SecretGate';
+import SecretSection from './SecretSection';
 
-export default function SecretSection() {
+const ACCESS_TIERS = [
+  {
+    tier: 'SURFACE',
+    label: 'REGULAR ACCESS',
+    desc: 'Open to anyone. Basic consultation. Public-facing solutions for everyday problems.',
+    items: ['Digital cleanup', 'Reputation defense', 'Online conflict resolution'],
+    color: 'text-phosphor/60',
+  },
+  {
+    tier: 'DEEP',
+    label: 'UNDERGROUND ACCESS',
+    desc: 'By referral only. Complex operations. Off-the-record. No questions asked.',
+    items: ['Identity architecture', 'Shadow network access', 'High-risk problem solving'],
+    color: 'text-phosphor',
+  },
+];
+
+export default function UndergroundSection() {
+  const [unlocked, setUnlocked] = useState(false);
+
   return (
-    <div className="mt-10 animate-fadeIn border border-phosphor/40 bg-slate/50 p-6 md:p-10 relative overflow-hidden">
-      {/* Corner labels */}
-      <span className="absolute top-2 left-3 font-mono text-xs text-phosphor/30">ACCESS GRANTED</span>
-      <span className="absolute top-2 right-3 font-mono text-xs text-red-400">LEVEL: OMEGA</span>
-
-      {/* Scanline effect on the card */}
-      <div className="absolute inset-0 pointer-events-none opacity-10"
-        style={{
-          backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(245,255,0,0.05) 3px, rgba(245,255,0,0.05) 4px)',
-        }}
-      />
-
-      <div className="relative z-10 space-y-8">
-        <div>
-          <div className="classified mb-4 text-xs">CLASSIFIED — UNDERGROUND ACCESS</div>
-          <h3 className="font-display text-3xl md:text-5xl text-phosphor glow tracking-wider mb-2">
-            DIRECT CONTACT PROTOCOL
-          </h3>
-          <p className="font-mono text-sm text-phosphor/60">
-            YOU ARE NOW INSIDE THE SHADOW NETWORK. THIS CHANNEL IS ENCRYPTED. USE WITH DISCRETION.
-          </p>
-        </div>
-
-        {/* Phone number */}
-        <div className="border border-phosphor/30 p-6 bg-obsidian/60 inline-block">
-          <div className="font-mono text-xs text-phosphor/40 mb-2 terminal-line">SECURE LINE</div>
-          <div className="font-display text-4xl md:text-6xl text-phosphor glow tracking-widest">
-            {PHONE}
-          </div>
-          <div className="font-mono text-xs text-phosphor/30 mt-2">
-            24/7 — ENCRYPTED — NO TRACE
-          </div>
-        </div>
-
-        {/* Protocol instructions */}
-        <div className="space-y-3 font-mono text-sm text-phosphor/60">
-          <div className="terminal-line">IDENTIFY YOURSELF WITH THE GHOST CODE</div>
-          <div className="terminal-line">DESCRIBE YOUR SITUATION IN UNDER 30 SECONDS</div>
-          <div className="terminal-line">DO NOT CALL FROM A REGISTERED LINE</div>
-          <div className="terminal-line">LINE DROPS AFTER 90 SECONDS — BE READY</div>
-        </div>
-
-        <div className="pt-4 border-t border-phosphor/10">
-          <p className="font-mono text-xs text-phosphor/25">
-            ⚠ THIS INFORMATION SELF-DESTRUCTS UPON SESSION END. DO NOT SCREENSHOT.
-          </p>
-        </div>
+    <section id="underground" className="py-24 px-6 relative overflow-hidden">
+      {/* Background accent */}
+      <div className="absolute inset-0 pointer-events-none">
+        <div
+          className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-phosphor/20 to-transparent"
+        />
       </div>
-    </div>
+
+      <div className="max-w-5xl mx-auto">
+        <div className="flex items-center gap-4 mb-12">
+          <div className="w-8 h-px bg-phosphor" />
+          <span className="font-mono text-xs text-phosphor/50 tracking-widest">// NODE ACCESS MAP</span>
+          <div className="flex-1 h-px bg-phosphor/10" />
+        </div>
+
+        {/* Network canvas */}
+        <div className="border border-phosphor/10 mb-12 overflow-hidden">
+          <NetworkCanvas />
+        </div>
+
+        {/* Access tiers */}
+        <div className="grid md:grid-cols-2 gap-6 mb-16">
+          {ACCESS_TIERS.map((t) => (
+            <div key={t.tier} className="dossier-card p-6 bg-slate/20">
+              <div className="font-mono text-xs text-phosphor/30 mb-1">{t.tier} LEVEL</div>
+              <div className={`font-display text-2xl tracking-wider mb-3 ${t.color}`}>{t.label}</div>
+              <p className="font-mono text-xs text-phosphor/50 mb-4 leading-relaxed">{t.desc}</p>
+              <ul className="space-y-1">
+                {t.items.map((item) => (
+                  <li key={item} className="font-mono text-xs text-phosphor/60 flex items-center gap-2">
+                    <span className="text-phosphor/30">▸</span> {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        {/* Secret Gate */}
+        {!unlocked ? (
+          <SecretGate onUnlock={() => setUnlocked(true)} />
+        ) : (
+          <>
+            <div className="font-display text-4xl md:text-6xl tracking-wider">
+              UNDERGROUND NETWORK
+            </div>
+            <SecretSection />
+          </>
+        )}
+      </div>
+    </section>
   );
 }
